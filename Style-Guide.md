@@ -1,3 +1,7 @@
+### NOTE: ###
+
+This is currently unfinished, and may not reflect the correct styles
+
 # 1. Project guidelines
 
 ## 1.1 Project structure 
