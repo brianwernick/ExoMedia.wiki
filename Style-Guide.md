@@ -11,16 +11,19 @@ New projects should follow the Android Gradle project structure that is defined 
 ## 1.2 Package structure 
 
 #### App
-* ui
-    * dialog
-    * widget
-    * adapter
-    * loader
-* domain
+* data
+    * database
+    * webservice
 * service
-* webservice
-* event
 * task
+* ui
+    * activity
+    * adapter
+        * viewholder
+    * dialog
+    * fragment
+    * loader
+    * widget
 * util
 
 ## 1.3 File naming 
@@ -81,10 +84,11 @@ Layout files should match the name of the Android components that they are inten
 | Activity         | `UserProfileActivity`  | `activity_user_profile.xml`   |
 | Fragment         | `SignUpFragment`       | `fragment_sign_up.xml`        |
 | Dialog           | `ChangePasswordDialog` | `dialog_change_password.xml`  |
+| Widget           | `ProgressWidget`       | `widget_progress.xml`         |
 | AdapterView item | ---                    | `item_person.xml`             |
 | Partial layout   | ---                    | `partial_stats_bar.xml`       |
 
-A slighly different case is when we are creating a layout that is going to be inflated by an `Adapter`, e.g to populate a `ListView`. In this case, the name of the layout should start with `item_`
+A slightly different case is when we are creating a layout that is going to be inflated by an `Adapter`, e.g to populate a `ListView`. In this case, the name of the layout should start with `list_item_` or `grid_item`
 
 Note that there are cases where these rules will not be possible to apply. For example, when creating layout files that are intended to be part of other layouts. In this case you should use the prefix `partial_`
 
@@ -92,7 +96,7 @@ Note that there are cases where these rules will not be possible to apply. For e
 
 Similar to layout files, menu files should match the name of the component. For example, if we are defining a menu file that is going to be use in the `UserActivity`, then the name of the file should be `activity_user.xml`
 
-A good practise is to not include the word `menu` as part of the name because these files are already located in directory called menu. 
+A good practice is to not include the word `menu` as part of the name because these files are already located in directory called menu. 
 
 #### 1.3.1.4 Values files
 
@@ -110,7 +114,9 @@ You must never do the following:
 void setServerPort(String value) {
     try {
         serverPort = Integer.parseInt(value);
-    } catch (NumberFormatException e) { }
+    } catch (NumberFormatException e) { 
+
+    }
 }
 ```
 
@@ -118,9 +124,12 @@ _While you may think that your code will never encounter this error condition or
 
 See alternatives [here](https://source.android.com/source/code-style.html#dont-ignore-exceptions).
 	
-### 2.1.2 Don't catch generic exception
+### 2.1.2 Catch generic Exceptions sparingly
 
-You should not do this:
+In many cases there are good ways to handle specific issues (e.g. a `FileNotFoundException` should be caught to inform the user that the file doesn't exist).  If this is caught by a generic Exception then there is no good way to inform the user.
+However there are some cases that we only care if the process fails, not the reason it failed; in these cases it is alright to catch generic Exceptions.
+
+For Example:
 
 ```java
 try {
@@ -128,7 +137,7 @@ try {
     someComplicatedParsingFunction();   // may throw ParsingException 
     someComplicatedSecurityFunction();  // may throw SecurityException 
     // phew, made it all the way 
-} catch (Exception e) {                 // I'll just catch all exceptions 
+} catch (Exception e) {                 // I'll just catch all exceptions (generic)
     handleError();                      // with one generic handler!
 }
 ```
@@ -142,11 +151,11 @@ _We don't use finalizers. There are no guarantees as to when a finalizer will be
 
 ### 2.1.4 Fully qualify imports
 
-This is bad: `import foo.*;`
+While excessive methods and imports can be stripped out with proguard, it is good practice to minimize the amount of
+code included.  More information can be found [here](https://source.android.com/source/code-style.html#fully-qualify-imports)
 
-This is good: `import foo.Bar;`
-
-See more info [here](https://source.android.com/source/code-style.html#fully-qualify-imports)
+For Example:  
+an import should read `import foo.Bar;` instead of `import foo.*;`
 
 ## 2.2 Java style rules 
 
@@ -154,19 +163,21 @@ See more info [here](https://source.android.com/source/code-style.html#fully-qua
 
 Fields should be defined at the __top of the file__ and they should follow the naming rules listed below.
 
-* Static final fields (constants) are ALL_CAPS_WITH_UNDERSCORES.
-* All other fields start with a lower case letter.
+* private constants `private static final` are all caps (e.x. `MY_CONST`)
+* public constants `public static final` are all caps (e.x. `MY_CONST`)
+* all other fields should follow camel case conventions, the first letter being lowercase
 
 Example:
 
 ```java
 public class MyClass {
+    private static final int FOO = 1;
     public static final int SOME_CONSTANT = 42;
-    public int publicFieldVar;
-    private static MyClass singletonVar;
-    int packagePrivateVar;
+
     private int privateVar;
     protected int protectedVar;
+    /*package*/ int packageVar;
+    public int publicVar;
 }
 ```
 	
@@ -182,7 +193,7 @@ public class MyClass {
 
 ### 2.2.4 Use spaces for indentation
 
-Use __4 space__ idents for blocks:
+Use __4 space__ indentations for blocks:
 
 ```java
 if (x == 1) {
@@ -190,7 +201,7 @@ if (x == 1) {
 }
 ```
 
-Use __8 space__ idents for line wraps:
+Use __8 space__ indentations for line wraps:
 
 ```java
 Instrument i =
